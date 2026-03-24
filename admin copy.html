@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar Plantas - Herbario Digital</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <h1>🌿 Herbario Digital</h1>
+                <p>Panel de Administración</p>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="catalogo.html">Catálogo</a></li>
+                    <li><a href="admin.html" class="active">Administrar</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="tabs">
+            <button class="tab active" data-tab="agregar">Agregar Planta</button>
+            <button class="tab" data-tab="listar">Listar Plantas</button>
+        </div>
+
+        <div class="tab-content active" id="agregar-tab">
+            <h2 style="color: var(--primary); margin-bottom: 1rem;">Registrar Nueva Planta</h2>
+            <div class="form-container">
+                <form id="formPlanta">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="nombre">Nombre común *</label>
+                            <input type="text" id="nombre" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="cientifico">Nombre científico *</label>
+                            <input type="text" id="cientifico" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="familia">Familia</label>
+                            <input type="text" id="familia">
+                        </div>
+                        <div class="form-group">
+                            <label for="tipo">Tipo</label>
+                            <select id="tipo">
+                                <option value="medicinal">Medicinal</option>
+                                <option value="ornamental">Ornamental</option>
+                                <option value="ambas">Ambas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="descripcion">Descripción breve</label>
+                        <textarea id="descripcion" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="usos">Usos principales</label>
+                        <textarea id="usos" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="imagen">URL de la imagen</label>
+                        <input type="url" id="imagen" placeholder="https://ejemplo.com/imagen.jpg">
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Registrar Planta</button>
+                        <button type="reset" class="btn btn-outline">Limpiar</button>
+                    </div>
+                </form>
+                <div id="mensaje"></div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="listar-tab">
+            <h2 style="color: var(--primary); margin-bottom: 1rem;">Plantas Registradas</h2>
+            <div class="table-container">
+                <table id="tablaPlantas">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Nombre científico</th>
+                            <th>Familia</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPlantas"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Herbario Digital - Aldo Saldaña & Marco Sánchez</p>
+        <p>Proyecto de Titulación - Técnico en Programación</p>
+    </footer>
+
+    <script>
+        // Cargar plantas guardadas y mostrarlas
+        function cargarPlantasGuardadas() {
+            return JSON.parse(localStorage.getItem('plantas')) || [];
+        }
+
+        function guardarPlantas(plantas) {
+            localStorage.setItem('plantas', JSON.stringify(plantas));
+        }
+
+        function agregarPlanta(event) {
+            event.preventDefault();
+            const nuevaPlanta = {
+                id: 'planta_' + Date.now(),
+                nombre: document.getElementById('nombre').value.trim(),
+                cientifico: document.getElementById('cientifico').value.trim(),
+                familia: document.getElementById('familia').value.trim(),
+                tipo: document.getElementById('tipo').value,
+                descripcion: document.getElementById('descripcion').value.trim(),
+                usos: document.getElementById('usos').value.trim(),
+                imagen: document.getElementById('imagen').value.trim() || 'https://images.unsplash.com/photo-1518538291564-86e0faba0cd4?w=500&h=350&fit=crop'
+            };
+            const plantas = cargarPlantasGuardadas();
+            plantas.push(nuevaPlanta);
+            guardarPlantas(plantas);
+            document.getElementById('mensaje').innerHTML = '<div class="alert alert-success">✅ Planta registrada correctamente.</div>';
+            document.getElementById('formPlanta').reset();
+            setTimeout(() => {
+                document.getElementById('mensaje').innerHTML = '';
+            }, 3000);
+            cargarListado();
+        }
+
+        function eliminarPlanta(id) {
+            if (confirm('¿Eliminar esta planta?')) {
+                let plantas = cargarPlantasGuardadas();
+                plantas = plantas.filter(p => p.id !== id);
+                guardarPlantas(plantas);
+                cargarListado();
+            }
+        }
+
+        function cargarListado() {
+            const plantas = cargarPlantasGuardadas();
+            const tbody = document.getElementById('tbodyPlantas');
+            tbody.innerHTML = '';
+            plantas.forEach(planta => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${planta.id}</td>
+                    <td>${planta.nombre}</td>
+                    <td>${planta.cientifico}</td>
+                    <td>${planta.familia || '—'}</td>
+                    <td>
+                        <button class="action-btn delete-btn" data-id="${planta.id}">Eliminar</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => eliminarPlanta(btn.getAttribute('data-id')));
+            });
+        }
+
+        document.getElementById('formPlanta').addEventListener('submit', agregarPlanta);
+
+        // Tabs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const tabId = tab.getAttribute('data-tab');
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+                if (tabId === 'listar') cargarListado();
+            });
+        });
+    </script>
+</body>
+</html>

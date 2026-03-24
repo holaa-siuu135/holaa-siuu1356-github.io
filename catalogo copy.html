@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Plantas - Herbario Digital</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <h1>🌿 Herbario Digital</h1>
+                <p>Plantas medicinales y ornamentales</p>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="catalogo.html" class="active">Catálogo</a></li>
+                    <li><a href="admin.html">Administrar</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="tabs">
+            <button class="tab active" data-tab="todas">Todas las plantas</button>
+            <button class="tab" data-tab="medicinales">Medicinales</button>
+            <button class="tab" data-tab="ornamentales">Ornamentales</button>
+        </div>
+
+        <div class="tab-content active" id="todas-tab">
+            <h2 style="color: var(--primary); margin-bottom: 1rem;">Catálogo Completo</h2>
+            <div class="planta-grid" id="catalogoGrid"></div>
+        </div>
+
+        <div class="tab-content" id="medicinales-tab">
+            <h2 style="color: var(--primary); margin-bottom: 1rem;">Plantas Medicinales</h2>
+            <div class="planta-grid" id="medicinalesGrid"></div>
+        </div>
+
+        <div class="tab-content" id="ornamentales-tab">
+            <h2 style="color: var(--primary); margin-bottom: 1rem;">Plantas Ornamentales</h2>
+            <div class="planta-grid" id="ornamentalesGrid"></div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Herbario Digital - Aldo Saldaña & Marco Sánchez</p>
+        <p>Proyecto de Titulación - Técnico en Programación</p>
+    </footer>
+
+    <script>
+        const plantasBase = [
+            {
+                id: "lavanda",
+                nombre: "Lavanda",
+                cientifico: "Lavandula angustifolia",
+                familia: "Lamiaceae",
+                tipo: "medicinal",
+                imagen: "https://images.unsplash.com/photo-1597843786277-1020f5b2d9c3?w=500&h=350&fit=crop",
+                usos: "Propiedades relajantes, ansiolíticas y antisépticas. Ideal para aromaterapia e infusiones."
+            },
+            {
+                id: "romero",
+                nombre: "Romero",
+                cientifico: "Salvia rosmarinus",
+                familia: "Lamiaceae",
+                tipo: "medicinal",
+                imagen: "https://images.unsplash.com/photo-1515709984626-53e9a19b0f13?w=500&h=350&fit=crop",
+                usos: "Estimulante, antioxidante. Mejora la memoria y la circulación. Uso culinario y cosmético."
+            },
+            {
+                id: "manzanilla",
+                nombre: "Manzanilla",
+                cientifico: "Matricaria chamomilla",
+                familia: "Asteraceae",
+                tipo: "medicinal",
+                imagen: "https://images.unsplash.com/photo-1589561084283-930aa7b1ce50?w=500&h=350&fit=crop",
+                usos: "Digestiva, antiinflamatoria y calmante. Ideal para infusiones y tratamientos digestivos."
+            },
+            {
+                id: "ruda",
+                nombre: "Ruda",
+                cientifico: "Ruta graveolens",
+                familia: "Rutaceae",
+                tipo: "medicinal",
+                imagen: "https://images.unsplash.com/photo-1610878180933-123728745d22?w=500&h=350&fit=crop",
+                usos: "Propiedades digestivas y emenagogas. Uso tradicional con precaución por su toxicidad."
+            },
+            {
+                id: "rosa",
+                nombre: "Rosa de Castilla",
+                cientifico: "Rosa gallica",
+                familia: "Rosaceae",
+                tipo: "ornamental",
+                imagen: "https://images.unsplash.com/photo-1546842931-886c185f4c8c?w=500&h=350&fit=crop",
+                usos: "Ornamental, cosmética, medicinal. Pétalos usados en agua de rosas."
+            }
+        ];
+
+        function cargarPlantasGuardadas() {
+            const guardadas = JSON.parse(localStorage.getItem('plantas')) || [];
+            return guardadas;
+        }
+
+        const todasLasPlantas = [...plantasBase, ...cargarPlantasGuardadas()];
+
+        function renderizarGrid(contenedorId, filtro = null) {
+            let plantas = todasLasPlantas;
+            if (filtro === 'medicinal') {
+                plantas = plantas.filter(p => p.tipo === 'medicinal' || (p.usos && p.usos.toLowerCase().includes('medicinal')));
+            } else if (filtro === 'ornamental') {
+                plantas = plantas.filter(p => p.tipo === 'ornamental' || (p.usos && p.usos.toLowerCase().includes('ornamental')));
+            }
+            const grid = document.getElementById(contenedorId);
+            grid.innerHTML = plantas.map(planta => `
+                <div class="tarjeta">
+                    <img src="${planta.imagen}" alt="${planta.nombre}" loading="lazy">
+                    <div class="tarjeta-content">
+                        <h3>${planta.nombre}</h3>
+                        <span class="cientifico"><em>${planta.cientifico}</em></span>
+                        <p class="usos">${(planta.usos || planta.descripcion || '').substring(0, 100)}...</p>
+                        <div class="tarjeta-footer">
+                            <span class="badge">${planta.familia || 'Angiosperma'}</span>
+                            <a href="planta.html?nombre=${planta.id || encodeURIComponent(planta.nombre.toLowerCase())}" class="btn btn-outline btn-small">Ver ficha</a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Renderizar todas
+        renderizarGrid('catalogoGrid');
+        renderizarGrid('medicinalesGrid', 'medicinal');
+        renderizarGrid('ornamentalesGrid', 'ornamental');
+
+        // Funcionalidad de tabs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const tabId = tab.getAttribute('data-tab');
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

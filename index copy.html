@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herbario Digital - Inicio</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <h1>🌿 Herbario Digital</h1>
+                <p>Plantas medicinales y ornamentales</p>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="active">Inicio</a></li>
+                    <li><a href="catalogo.html">Catálogo</a></li>
+                    <li><a href="admin.html">Administrar</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="hero" style="background: white; border-radius: 8px; padding: 2rem; text-align: center; margin-bottom: 2rem; box-shadow: var(--shadow);">
+            <h1 style="color: var(--primary);">Bienvenidos al Herbario Digital</h1>
+            <p style="max-width: 700px; margin: 1rem auto;">Explora nuestra colección de plantas medicinales y ornamentales. Un espacio para preservar y compartir el conocimiento botánico de nuestra institución.</p>
+            <a href="catalogo.html" class="btn btn-primary">Ver Catálogo</a>
+        </div>
+
+        <section class="destacadas">
+            <h2 style="color: var(--primary); margin-bottom: 1rem;">Plantas Destacadas</h2>
+            <div class="planta-grid" id="plantasDestacadas">
+                <!-- Se cargarán con JS -->
+                <div class="tarjeta" style="height: 380px; background: #f0f0f0; animation: pulse 1.5s infinite;"></div>
+                <div class="tarjeta" style="height: 380px; background: #f0f0f0; animation: pulse 1.5s infinite;"></div>
+                <div class="tarjeta" style="height: 380px; background: #f0f0f0; animation: pulse 1.5s infinite;"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Herbario Digital - Aldo Saldaña & Marco Sánchez</p>
+        <p>Proyecto de Titulación - Técnico en Programación</p>
+    </footer>
+
+    <style>
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+    </style>
+
+    <script>
+        const plantasOriginales = [
+            {
+                id: "lavanda",
+                nombre: "Lavanda",
+                cientifico: "Lavandula angustifolia",
+                familia: "Lamiaceae",
+                imagen: "https://images.unsplash.com/photo-1597843786277-1020f5b2d9c3?w=500&h=350&fit=crop",
+                usos: "Propiedades relajantes, ansiolíticas y antisépticas. Ideal para aromaterapia e infusiones."
+            },
+            {
+                id: "romero",
+                nombre: "Romero",
+                cientifico: "Salvia rosmarinus",
+                familia: "Lamiaceae",
+                imagen: "https://images.unsplash.com/photo-1515709984626-53e9a19b0f13?w=500&h=350&fit=crop",
+                usos: "Estimulante, antioxidante. Mejora la memoria y la circulación. Uso culinario y cosmético."
+            },
+            {
+                id: "manzanilla",
+                nombre: "Manzanilla",
+                cientifico: "Matricaria chamomilla",
+                familia: "Asteraceae",
+                imagen: "https://images.unsplash.com/photo-1589561084283-930aa7b1ce50?w=500&h=350&fit=crop",
+                usos: "Digestiva, antiinflamatoria y calmante. Ideal para infusiones y tratamientos digestivos."
+            }
+        ];
+
+        function cargarPlantasGuardadas() {
+            const guardadas = JSON.parse(localStorage.getItem('plantas')) || [];
+            return guardadas;
+        }
+
+        const todasLasPlantas = [...plantasOriginales, ...cargarPlantasGuardadas()];
+        const destacadas = todasLasPlantas.slice(0, 3);
+
+        const grid = document.getElementById('plantasDestacadas');
+        grid.innerHTML = destacadas.map(planta => `
+            <div class="tarjeta">
+                <img src="${planta.imagen}" alt="${planta.nombre}" loading="lazy">
+                <div class="tarjeta-content">
+                    <h3>${planta.nombre}</h3>
+                    <span class="cientifico"><em>${planta.cientifico}</em></span>
+                    <p class="usos">${(planta.usos || planta.descripcion || '').substring(0, 100)}...</p>
+                    <div class="tarjeta-footer">
+                        <span class="badge">${planta.familia || 'Angiosperma'}</span>
+                        <a href="planta.html?nombre=${planta.id || encodeURIComponent(planta.nombre.toLowerCase())}" class="btn btn-outline btn-small">Ver ficha</a>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    </script>
+</body>
+</html>
